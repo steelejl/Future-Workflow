@@ -1,0 +1,54 @@
+graph LR
+    subgraph Input["📝 INPUT"]
+        Form["Google Form<br/>(Volunteer Signup)"]
+        Sheet["Google Sheet<br/>(Auto-Dump)"]
+    end
+
+    subgraph Claude_Orchestration["🤖 CLAUDE ORCHESTRATION<br/>(Scheduled Tasks)"]
+        Validate["Validate Eligibility<br/>(Age, Background Check)"]
+        Decide["Auto-Confirm<br/>or Flag for Review"]
+        Schedule["Schedule<br/>Reminders"]
+        LogAttendance["Log Attendance"]
+    end
+
+    subgraph MCP["🔗 MCP CONNECTORS<br/>(Data Bridges)"]
+        AirtableMCP["Airtable MCP<br/>(Read/Write)"]
+        SlackMCP["Slack MCP<br/>(Send Messages)"]
+        DriveM CP["Google Drive MCP<br/>(Read Sheet)"]
+    end
+
+    subgraph Processing["⚙️ PROCESSING & COORDINATION"]
+        Roster["Airtable Roster<br/>(Status: Pending/Confirmed)"]
+        Reminders["Slack Reminders<br/>(6 PM Day-Of)"]
+        Reactions["Volunteer Reactions<br/>(✅ Confirmation)"]
+    end
+
+    subgraph Output["📊 OUTPUT & TRACKING"]
+        Dashboard["Airtable Dashboard<br/>(Diane's View)"]
+        Attendance["Attendance Log<br/>(Attended/No-Show)"]
+        Metrics["Weekly Metrics<br/>(No-Show Rate)"]
+    end
+
+    Form -->|Auto-Dump| Sheet
+    Sheet -->|Sunday Evening| DriveMCP
+    DriveMCP -->|Claude Reads| Validate
+    Validate --> Decide
+    Decide -->|Writes Status| AirtableMCP
+    AirtableMCP --> Roster
+    
+    Roster -->|Claude Checks| Schedule
+    Schedule -->|Sends DMs| SlackMCP
+    SlackMCP --> Reminders
+    Reminders -->|Volunteers React| Reactions
+    Reactions -->|Claude Reads| LogAttendance
+    LogAttendance -->|Updates| Roster
+    
+    Roster --> Dashboard
+    Roster --> Attendance
+    Attendance --> Metrics
+    
+    style Claude_Orchestration fill:#FFE6E6
+    style MCP fill:#E6F3FF
+    style Roster fill:#E6FFE6
+    style Dashboard fill:#FFF9E6
+    style Metrics fill:#F0E6FF
